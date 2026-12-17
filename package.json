@@ -1,0 +1,16 @@
+{
+  "name": "santaswap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Secret Santa run by text: add the number to your group chat and it draws names, collects wishlists and sets the budget.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

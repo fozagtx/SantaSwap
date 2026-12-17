@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SantaSwap · Secret Santa, run by text</title>
+<meta name="description" content="Add SantaSwap to your group chat. It draws names, collects wishlists and keeps everyone to the budget. No app, no sign-up.">
+<meta name="theme-color" content="#0f3d2e">
+<style>
+  :root {
+    --pine: #0f3d2e;
+    --pine-2: #15523e;
+    --berry: #c8102e;
+    --berry-2: #a50d26;
+    --cream: #fbf7f0;
+    --paper: #ffffff;
+    --ink: #1d2320;
+    --muted: #5f6b66;
+    --line: #e6e0d6;
+    --gold: #e9b949;
+    --bubble-me: #0a84ff;
+    --bubble-them: #e9e9eb;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+  }
+  a { color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+
+  header.hero {
+    background: radial-gradient(1200px 400px at 80% -10%, var(--pine-2), transparent), var(--pine);
+    color: var(--cream);
+    padding: 22px 0 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+  .brand .dot { width: 30px; height: 30px; border-radius: 9px; background: var(--berry); display: grid; place-items: center; font-size: 17px; }
+  .hero-grid { display: grid; gap: 36px; grid-template-columns: 1.15fr .85fr; align-items: center; margin-top: 40px; }
+  h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 0 0 16px; letter-spacing: -1px; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .lede { font-size: 19px; color: #d9e6df; margin: 0 0 28px; max-width: 34ch; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--berry); color: #fff; text-decoration: none;
+    font-weight: 700; font-size: 18px; padding: 16px 24px; border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.25); transition: transform .15s, background .15s;
+  }
+  .cta:hover { background: var(--berry-2); transform: translateY(-1px); }
+  .cta svg { width: 22px; height: 22px; }
+  .phone { margin-top: 12px; font-size: 14px; color: #b9cfc5; }
+  .phone b { color: var(--cream); font-weight: 600; }
+
+  .phone-mock {
+    background: #fff; color: var(--ink); border-radius: 28px; padding: 18px 14px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.35); max-width: 340px; justify-self: center; width: 100%;
+  }
+  .phone-mock .top { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .bubble { max-width: 82%; padding: 8px 12px; border-radius: 18px; margin: 4px 0; font-size: 15px; line-height: 1.35; white-space: pre-wrap; word-wrap: break-word; }
+  .bubble.me { background: var(--bubble-me); color: #fff; margin-left: auto; border-bottom-right-radius: 6px; }
+  .bubble.them { background: var(--bubble-them); color: #000; border-bottom-left-radius: 6px; }
+  .row { display: flex; flex-direction: column; }
+
+  section { padding: 56px 0; }
+  h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -.4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+  .step { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--pine); color: #fff; font-weight: 700; margin-bottom: 10px; }
+  .step b { display: block; margin-bottom: 4px; }
+  .step code { background: #f3efe7; padding: 1px 6px; border-radius: 6px; font-size: 14px; }
+
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .chat { height: 380px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 2px; background: #fff; }
+  .meta { font-size: 12px; color: var(--muted); margin: 2px 4px 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pine); background: #e8f2ed; border: 1px solid #cfe3d9; border-radius: 999px; padding: 2px 10px; margin: 2px 0 10px; font-variant-numeric: tabular-nums; }
+  .badge.rules { color: #6b5a1e; background: #fbf3dc; border-color: #f0e2b6; }
+  .badge i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; border-top: 1px solid var(--line); }
+  .chip { border: 1px solid var(--line); background: #faf8f4; border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  .chip:hover { border-color: var(--pine); }
+  form.compose { display: flex; gap: 8px; padding: 12px 16px 16px; }
+  form.compose input { flex: 1; font: inherit; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); outline: none; }
+  form.compose input:focus { border-color: var(--bubble-me); }
+  form.compose button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 0 18px; background: var(--bubble-me); color: #fff; cursor: pointer; }
+  form.compose button:disabled { opacity: .5; cursor: default; }
+
+  .turns { display: grid; gap: 12px; }
+  .turn { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .turn .head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .empty { color: var(--muted); background: var(--paper); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px; text-align: center; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--berry); font-weight: 600; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--berry); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; margin-top: 28px; }
+    .phone-mock { display: none; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><span class="dot">🎁</span> SantaSwap</div>
+    <div class="hero-grid">
+      <div>
+        <h1>Secret Santa, <em>run by text.</em></h1>
+        <p class="lede">Add SantaSwap to your group chat. It draws names, collects wishlists and keeps everyone to the budget. No app. No sign-up.</p>
+        <a class="cta" id="cta" href="{{SMS_HREF}}" data-state="{{PHONE_STATE}}">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.68 1.39 5.08 3.57 6.69-.15 1.13-.66 2.4-1.57 3.56 2.1-.2 3.86-.98 5.12-1.9.92.22 1.88.34 2.88.34 5.52 0 10-3.92 10-8.69S17.52 3 12 3z"/></svg>
+          <span id="cta-label">Text START on iMessage</span>
+        </a>
+        <div class="phone" id="phone-line">Opens Messages with START ready to send · <b>{{PHONE_DISPLAY}}</b></div>
+      </div>
+      <div class="phone-mock" aria-hidden="true">
+        <div class="top">Family 🎄</div>
+        <div class="row">
+          <div class="bubble me">Mom, Dad, Ana, Ben</div>
+          <div class="bubble them">Added Mom, Dad, Ana and Ben. That's 4 people.</div>
+          <div class="bubble me">budget $30</div>
+          <div class="bubble them">Budget set: $30 per gift.</div>
+          <div class="bubble me">draw</div>
+          <div class="bubble them">🎁 Names drawn for 4 people! Budget: $30. Text me "who" privately to see your person.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Everything happens in the chat you already have.</p>
+    <div class="steps">
+      <div class="step"><b>Add the number</b>Drop SantaSwap into your family or friends group chat.</div>
+      <div class="step"><b>Say who's in</b>Send the names and a budget: <code>Ana, Ben, Cara</code> <code>budget $30</code></div>
+      <div class="step"><b>Draw</b>Say <code>draw</code>. Everyone says <code>I'm Ana</code>, then texts <code>who</code> privately to see their person and wishlist.</div>
+    </div>
+  </section>
+
+  <section class="wrap" id="try">
+    <h2>Try it here</h2>
+    <p class="sub">No iPhone handy? This is the same brain that answers in iMessage. Use made-up names.</p>
+    <div class="panel">
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="compose" id="compose">
+        <input id="msg" autocomplete="off" maxlength="500" placeholder="Type like you would in iMessage" aria-label="Message">
+        <button id="send" type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="wrap" id="mirror">
+    <h2>Live from iMessage <span class="live"><i></i> live</span></h2>
+    <p class="sub">The last 5 real turns. Phone numbers, emails and names are masked.</p>
+    <div class="turns" id="turns"><div class="empty">Loading…</div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">SantaSwap · built for Merry Shipmas · <a href="/api/health">status</a> · <a href="/api/turns">raw mirror</a></div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cta = $('cta');
+  if (cta.dataset.state !== 'ready') {
+    $('cta-label').textContent = 'Try it in your browser';
+    $('phone-line').textContent = 'The iMessage number is on its way. The tester below works now.';
+  }
+
+  let session = sessionStorage.getItem('santaswap-session');
+  if (!session) {
+    session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, '');
+    sessionStorage.setItem('santaswap-session', session);
+  }
+
+  function badgeText(b) {
+    if (!b) return null;
+    if (b.engine === 'nebius') {
+      const parts = ['Nebius Token Factory', b.model];
+      if (b.latencyMs != null) parts.push(b.latencyMs + ' ms');
+      if (b.tokensPerSec != null) parts.push(b.tokensPerSec + ' tok/s');
+      return parts.join(' · ');
+    }
+    return 'Rules parser' + (b.note ? ' · ' + b.note : '');
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function badge(b) {
+    const text = badgeText(b);
+    if (!text) return null;
+    const n = el('span', 'badge' + (b.engine === 'nebius' ? '' : ' rules'));
+    n.append(el('i'), document.createTextNode(text));
+    return n;
+  }
+
+  const chat = $('chat');
+  function addBubble(who, text) {
+    const b = el('div', 'bubble ' + who, text);
+    chat.append(b);
+    chat.scrollTop = chat.scrollHeight;
+    return b;
+  }
+
+  addBubble('them', 'Hi! I\'m SantaSwap 🎅 Send some names to start, like "Ana, Ben, Cara".');
+
+  const chips = ['Ana, Ben, Cara', 'budget $30', 'draw', "I'm Ana", 'my wishlist: cozy socks, a good book', 'who', 'status'];
+  for (const c of chips) {
+    const b = el('button', 'chip', c);
+    b.type = 'button';
+    b.addEventListener('click', () => sendText(c));
+    $('chips').append(b);
+  }
+
+  let busy = false;
+  async function sendText(text) {
+    text = String(text || '').trim();
+    if (!text || busy) return;
+    busy = true;
+    $('send').disabled = true;
+    addBubble('me', text);
+    const typing = addBubble('them', '…');
+    try {
+      const r = await fetch('/api/brain', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text, session }),
+      });
+      const data = await r.json();
+      typing.textContent = data.reply || data.error || 'Hmm, nothing to say to that.';
+      const bd = badge(data.brain);
+      if (bd) { chat.append(bd); bd.style.alignSelf = 'flex-start'; }
+    } catch (e) {
+      typing.textContent = 'Could not reach SantaSwap. Try again in a moment.';
+    } finally {
+      busy = false;
+      $('send').disabled = false;
+      chat.scrollTop = chat.scrollHeight;
+    }
+  }
+
+  $('compose').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('msg').value;
+    $('msg').value = '';
+    sendText(v);
+  });
+
+  function ago(iso) {
+    const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.round(s / 60) + 'm ago';
+    return Math.round(s / 3600) + 'h ago';
+  }
+
+  async function loadTurns() {
+    try {
+      const r = await fetch('/api/turns', { cache: 'no-store' });
+      const data = await r.json();
+      const box = $('turns');
+      box.replaceChildren();
+      if (!data.turns || !data.turns.length) {
+        box.append(el('div', 'empty', 'No iMessage turns yet. Text START to be the first.'));
+        return;
+      }
+      for (const t of data.turns) {
+        const card = el('div', 'turn');
+        const head = el('div', 'head');
+        head.append(el('span', null, (t.group ? 'Group chat ' : 'Private chat ') + t.chat), el('span', null, ago(t.at) + (t.replyMs != null ? ' · replied in ' + (t.replyMs / 1000).toFixed(1) + 's' : '')));
+        const row = el('div', 'row');
+        row.append(el('div', 'bubble me', t.in));
+        if (t.out) row.append(el('div', 'bubble them', t.out));
+        card.append(head, row);
+        const bd = badge(t.brain);
+        if (bd) { bd.style.marginTop = '8px'; card.append(bd); }
+        box.append(card);
+      }
+    } catch (e) { /* try again on the next tick */ }
+  }
+  loadTurns();
+  setInterval(loadTurns, 5000);
+})();
+</script>
+</body>
+</html>
