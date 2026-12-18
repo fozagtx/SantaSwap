@@ -48,6 +48,8 @@ npm test
 
 Everything is optional for a local run. Without Linq keys the page and the browser tester still work.
 
+`npm run live` checks the real services: it lists the live Nebius models, sends sample texts through the real model and prints the intent with model, latency and tokens per second, then lists your Linq phone numbers. Behind an HTTPS proxy, run it with `NODE_USE_ENV_PROXY=1`.
+
 ## Settings
 
 | Variable | What it is |
